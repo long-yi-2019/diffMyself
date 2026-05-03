@@ -1,0 +1,94 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useAllRecords } from '../../hooks/useDatabase';
+import { groupRecordsByYear } from '../../utils/dateUtils';
+import { YearGroup } from './YearGroup';
+import { useI18n } from '../../i18n';
+
+interface TimelineProps {
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onToggleStar: (id: string) => void;
+}
+
+export function Timeline({ selectedId, onSelect, onToggleStar }: TimelineProps) {
+  const records = useAllRecords();
+  const { t } = useI18n();
+  const [expandedYears, setExpandedYears] = useState<Set<number>>(() => {
+    try {
+      const stored = localStorage.getItem('expandedYears');
+      if (stored) return new Set(JSON.parse(stored));
+    } catch {}
+    return new Set([new Date().getFullYear()]);
+  });
+
+  useEffect(() => {
+    localStorage.setItem('expandedYears', JSON.stringify([...expandedYears]));
+  }, [expandedYears]);
+
+  const replyMap = useMemo(() => {
+    const map = new Map<string, typeof records>();
+    if (!records) return map;
+    for (const r of records) {
+      if (r.parentId) {
+        const existing = map.get(r.parentId) || [];
+        existing.push(r);
+        map.set(r.parentId, existing);
+      }
+    }
+    return map;
+  }, [records]);
+
+  const topLevel = useMemo(
+    () => records?.filter((r) => !r.parentId) ?? [],
+    [records]
+  );
+
+  const grouped = topLevel.length > 0
+    ? groupRecordsByYear(topLevel)
+    : new Map<number, never[]>();
+
+  const toggleYear = (year: number) => {
+    setExpandedYears((prev) => {
+      const next = new Set(prev);
+      if (next.has(year)) next.delete(year);
+      else next.add(year);
+      return next;
+    });
+  };
+
+  if (!records) {
+    return (
+      <div className="w-80 border-r border-gray-200 dark:border-gray-700 p-4">
+        <p className="text-sm text-gray-400">{t('loading')}</p>
+      </div>
+    );
+  }
+
+  if (records.length === 0) {
+    return (
+      <div className="w-80 border-r border-gray-200 dark:border-gray-700 p-4">
+        <p className="text-sm text-gray-400 dark:text-gray-500">
+          {t('noRecords')}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-80 border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+      {[...grouped.entries()].map(([year, yearRecords]) => (
+        <YearGroup
+          key={year}
+          year={year}
+          records={yearRecords}
+          replyMap={replyMap}
+          expanded={expandedYears.has(year)}
+          onToggle={() => toggleYear(year)}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onToggleStar={onToggleStar}
+        />
+      ))}
+    </div>
+  );
+}
