@@ -88,6 +88,7 @@ function getActiveHour(timestamps: number[]): number | null {
 }
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
+//兼容 i18n 的 t 函数类型
 
 function formatHour(h: number, t: TFn): string {
   if (h < 6) return t('deepNight');
