@@ -58,7 +58,7 @@ export function Timeline({ selectedId, onSelect, onToggleStar }: TimelineProps) 
 
   if (!records) {
     return (
-      <div className="w-80 border-r border-gray-200 dark:border-gray-700 p-4">
+      <div className="h-full border-r border-gray-200 dark:border-gray-700 p-4">
         <p className="text-sm text-gray-400">{t('loading')}</p>
       </div>
     );
@@ -66,7 +66,7 @@ export function Timeline({ selectedId, onSelect, onToggleStar }: TimelineProps) 
 
   if (records.length === 0) {
     return (
-      <div className="w-80 border-r border-gray-200 dark:border-gray-700 p-4">
+      <div className="h-full border-r border-gray-200 dark:border-gray-700 p-4">
         <p className="text-sm text-gray-400 dark:text-gray-500">
           {t('noRecords')}
         </p>
@@ -75,7 +75,7 @@ export function Timeline({ selectedId, onSelect, onToggleStar }: TimelineProps) 
   }
 
   return (
-    <div className="w-80 border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+    <div className="h-full border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
       {[...grouped.entries()].map(([year, yearRecords]) => (
         <YearGroup
           key={year}

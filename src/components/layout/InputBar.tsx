@@ -12,6 +12,7 @@ interface InputBarProps {
   onOpenCamera: () => void;
   onBeacon: () => void;
   onAudioRecorded: (blobId: string) => void;
+  isMobile?: boolean;
 }
 
 export function InputBar({
@@ -23,6 +24,7 @@ export function InputBar({
   onOpenCamera,
   onBeacon,
   onAudioRecorded,
+  isMobile,
 }: InputBarProps) {
   const [value, setValue] = useState('');
   const { t } = useI18n();
@@ -51,8 +53,8 @@ export function InputBar({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-3">
-      <div className="max-w-5xl mx-auto flex items-end gap-2">
+    <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-3 pb-safe">
+      <div className={`${isMobile ? '' : 'max-w-5xl mx-auto'} flex items-end gap-2`}>
         <textarea
           ref={inputRef}
           rows={1}

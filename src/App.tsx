@@ -10,6 +10,8 @@ import { BioGenerator } from './components/bio/BioGenerator';
 import { useAutoSave } from './hooks/useAutoSave';
 import { useDarkMode } from './hooks/useDarkMode';
 import { useChangelog } from './hooks/useChangelog';
+import { useIsMobile } from './hooks/useIsMobile';
+import { useI18n } from './i18n';
 import { addRecord, toggleStar, getLatestRecord } from './db/records';
 import { detectLifeEvent } from './utils/phaseDetection';
 import type { CapsuleRecord } from './types';
@@ -29,14 +31,22 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showBio, setShowBio] = useState(false);
   const [phaseEvent, setPhaseEvent] = useState<{ label: string; record: CapsuleRecord } | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { save, saveImmediate } = useAutoSave();
   const { dark, toggle: toggleDark } = useDarkMode();
   const { generating, canGenerate, generate } = useChangelog();
+  const isMobile = useIsMobile();
+  const { t } = useI18n();
 
   const handleToggleStar = async (id: string) => {
     await toggleStar(id);
   };
+
+  const handleSelect = useCallback((id: string) => {
+    setSelectedId(id);
+    if (isMobile) setSidebarOpen(false);
+  }, [isMobile]);
 
   // Wrapper that checks for life events after saving
   const saveWithDetection = useCallback(async (value: string) => {
@@ -103,6 +113,14 @@ function App() {
     }
   }, []);
 
+  const timelineContent = (
+    <Timeline
+      selectedId={selectedId}
+      onSelect={handleSelect}
+      onToggleStar={handleToggleStar}
+    />
+  );
+
   return (
     <>
       <TitleBar
@@ -117,19 +135,55 @@ function App() {
         onGenerateChangelog={generate}
         onOpenSettings={() => setShowSettings(true)}
         onOpenBio={() => setShowBio(true)}
+        isMobile={isMobile}
+        onOpenSidebar={() => setSidebarOpen(true)}
       />
-      <div className="flex flex-1 overflow-hidden bg-white dark:bg-gray-900">
-        <Timeline
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onToggleStar={handleToggleStar}
-        />
-        <DetailPanel
-          selectedId={selectedId}
-          onToggleStar={handleToggleStar}
-          onSelectRecord={setSelectedId}
-        />
-      </div>
+
+      {isMobile ? (
+        <>
+          {/* Mobile: full-width detail, sidebar as drawer overlay */}
+          <div className="flex-1 overflow-hidden bg-white dark:bg-gray-900">
+            <DetailPanel
+              selectedId={selectedId}
+              onToggleStar={handleToggleStar}
+              onSelectRecord={handleSelect}
+            />
+          </div>
+
+          {/* Drawer overlay */}
+          {sidebarOpen && (
+            <div className="fixed inset-0 z-40 flex">
+              <div
+                className="absolute inset-0 bg-black/40"
+                onClick={() => setSidebarOpen(false)}
+              />
+              <div className="relative w-[80vw] max-w-[320px] h-full bg-white dark:bg-gray-900 shadow-xl flex flex-col">
+                <div className="h-12 border-b border-gray-200 dark:border-gray-700 flex items-center px-4 shrink-0">
+                  <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    {t('appTitle')}
+                  </h2>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  {timelineContent}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        /* Desktop: side-by-side layout */
+        <div className="flex flex-1 overflow-hidden bg-white dark:bg-gray-900">
+          <div className="w-80 shrink-0">
+            {timelineContent}
+          </div>
+          <DetailPanel
+            selectedId={selectedId}
+            onToggleStar={handleToggleStar}
+            onSelectRecord={setSelectedId}
+          />
+        </div>
+      )}
+
       <InputBar
         inputRef={inputRef}
         prefillValue={prefillValue}
@@ -139,6 +193,7 @@ function App() {
         onOpenCamera={() => setShowCamera(true)}
         onBeacon={handleBeacon}
         onAudioRecorded={handleAudioRecorded}
+        isMobile={isMobile}
       />
       <CameraCapture
         isOpen={showCamera}
