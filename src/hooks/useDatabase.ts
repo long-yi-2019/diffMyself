@@ -1,24 +1,29 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
+import { openRecord, openRecords } from '../db/secure';
 
 export function useAllRecords() {
   return useLiveQuery(
-    () => db.records.orderBy('timestamp').reverse().toArray(),
+    async () => openRecords(await db.records.orderBy('timestamp').reverse().toArray()),
     []
   );
 }
 
 export function useRecordsByYear(year: number) {
-  return useLiveQuery(() => {
+  return useLiveQuery(async () => {
     const start = new Date(year, 0, 1).getTime();
     const end = new Date(year + 1, 0, 1).getTime();
-    return db.records.where('timestamp').between(start, end).reverse().toArray();
+    return openRecords(await db.records.where('timestamp').between(start, end).reverse().toArray());
   }, [year]);
 }
 
 export function useRecord(id: string | undefined) {
   return useLiveQuery(
-    () => (id ? db.records.get(id) : undefined),
+    async () => {
+      if (!id) return undefined;
+      const record = await db.records.get(id);
+      return record ? openRecord(record) : undefined;
+    },
     [id]
   );
 }

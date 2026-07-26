@@ -43,7 +43,7 @@ export function useChangelog() {
     } finally {
       setGenerating(false);
     }
-  }, []);
+  }, [t]);
 
   return { generating, canGenerate, generate, lastResult };
 }

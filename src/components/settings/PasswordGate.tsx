@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Lock } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Lock, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../../i18n';
+import { createVault, isVaultConfigured, unlockVault } from '../../utils/crypto';
+import { migratePlaintextToEncrypted } from '../../db/secure';
 
 interface PasswordGateProps {
   onUnlock: () => void;
@@ -8,73 +10,89 @@ interface PasswordGateProps {
 
 export function PasswordGate({ onUnlock }: PasswordGateProps) {
   const { t } = useI18n();
-  const [input, setInput] = useState('');
-  const [error, setError] = useState(false);
+  const configured = isVaultConfigured();
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const stored = localStorage.getItem('reviewPasswordHash');
-    if (!stored) { onUnlock(); return; }
+    setError('');
 
-    // Simple hash comparison (not cryptographic security, just a gentle barrier)
-    const hash = simpleHash(input);
-    if (hash === stored) {
+    if (!configured && password !== confirm) {
+      setError(t('passwordMismatch'));
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (configured) {
+        await unlockVault(password);
+      } else {
+        await createVault(password);
+      }
+      await migratePlaintextToEncrypted();
       onUnlock();
-    } else {
-      setError(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('wrongPassword'));
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center h-64">
-      <form onSubmit={handleSubmit} className="w-full max-w-xs space-y-4">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <Lock size={20} className="text-gray-400" />
-          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('reviewPassword')}</h3>
+    <div className="min-h-dvh flex items-center justify-center bg-white dark:bg-gray-900 px-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
+        <div className="flex items-center justify-center gap-2">
+          {configured ? (
+            <Lock size={22} className="text-blue-500" />
+          ) : (
+            <ShieldCheck size={22} className="text-blue-500" />
+          )}
+          <h1 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+            {configured ? t('unlockVault') : t('setVaultPassword')}
+          </h1>
         </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          {t('enterPassword')}
+        <p className="text-xs text-gray-500 dark:text-gray-400 text-center leading-relaxed">
+          {configured ? t('vaultUnlockDesc') : t('vaultSetupDesc')}
         </p>
         <input
           type="password"
-          value={input}
-          onChange={(e) => { setInput(e.target.value); setError(false); }}
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setError('');
+          }}
           placeholder={t('passwordPlaceholder')}
           className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
           autoFocus
+          minLength={8}
         />
+        {!configured && (
+          <input
+            type="password"
+            value={confirm}
+            onChange={(e) => {
+              setConfirm(e.target.value);
+              setError('');
+            }}
+            placeholder={t('confirmPasswordPlaceholder')}
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
+            minLength={8}
+          />
+        )}
         {error && (
-          <p className="text-xs text-red-500 text-center">{t('wrongPassword')}</p>
+          <p className="text-xs text-red-500 text-center">{error}</p>
         )}
         <button
           type="submit"
-          className="w-full px-4 py-2 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+          disabled={busy || password.length < 8 || (!configured && confirm.length < 8)}
+          className="w-full px-4 py-2 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40 transition-colors"
         >
-          {t('unlock')}
+          {busy ? t('unlocking') : configured ? t('unlock') : t('createVault')}
         </button>
       </form>
     </div>
   );
-}
-
-export function setReviewPassword(password: string) {
-  localStorage.setItem('reviewPasswordHash', simpleHash(password));
-}
-
-export function hasReviewPassword(): boolean {
-  return !!localStorage.getItem('reviewPasswordHash');
-}
-
-export function removeReviewPassword() {
-  localStorage.removeItem('reviewPasswordHash');
-}
-
-function simpleHash(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash |= 0;
-  }
-  return hash.toString(36);
 }

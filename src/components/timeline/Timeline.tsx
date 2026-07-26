@@ -17,7 +17,9 @@ export function Timeline({ selectedId, onSelect, onToggleStar }: TimelineProps) 
     try {
       const stored = localStorage.getItem('expandedYears');
       if (stored) return new Set(JSON.parse(stored));
-    } catch {}
+    } catch {
+      // Ignore invalid persisted UI state.
+    }
     return new Set([new Date().getFullYear()]);
   });
 

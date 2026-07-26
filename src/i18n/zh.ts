@@ -83,6 +83,15 @@ const zh = {
   importFrom: '从 JSON 导入',
   importing: '导入中...',
   importWarning: '导入将替换所有现有数据，请先导出备份。',
+  encryptedBackup: '加密备份',
+  encryptedBackupDesc: '默认导出密码加密 JSON。只有主动勾选时才会导出明文备份。',
+  backupPasswordPlaceholder: '设置备份密码（至少 8 位）',
+  importPasswordPlaceholder: '加密备份密码（明文备份可留空）',
+  plainExportOption: '导出明文 JSON（不推荐）',
+  exportFailed: '导出失败',
+  importFailed: '导入失败',
+  importComplete: '导入完成',
+  importTooLarge: '导入文件过大',
 
   // BioGenerator
   generateBio: '生成自传',
@@ -98,6 +107,14 @@ const zh = {
   passwordPlaceholder: '输入密码',
   unlock: '解锁',
   wrongPassword: '密码错误',
+  setVaultPassword: '设置本地加密密码',
+  unlockVault: '解锁本地加密库',
+  vaultSetupDesc: '首次使用需要设置至少 8 位密码。现有明文记录会在设置后迁移为 AES-GCM 加密存储。',
+  vaultUnlockDesc: '记录、阶段说明、照片和音频都存放在本机 IndexedDB 中，解锁后才会解密显示。',
+  confirmPasswordPlaceholder: '再次输入密码',
+  passwordMismatch: '两次输入的密码不一致',
+  unlocking: '处理中...',
+  createVault: '创建并加密',
 
   // Encryption
   encryption: '加密存储',

@@ -1,6 +1,7 @@
 import { db } from './index';
 import type { CapsuleRecord } from '../types';
 import { nanoid } from 'nanoid';
+import { openRecord, openRecords, sealRecord } from './secure';
 
 export async function addRecord(
   partial: Omit<CapsuleRecord, 'id' | 'timestamp' | 'starred'>
@@ -12,16 +13,21 @@ export async function addRecord(
     timestamp: Date.now(),
     starred: false,
   };
-  await db.records.add(record);
+  await db.records.add(await sealRecord(record));
   return id;
 }
 
 export async function getRecord(id: string): Promise<CapsuleRecord | undefined> {
-  return db.records.get(id);
+  const record = await db.records.get(id);
+  return record ? openRecord(record) : undefined;
 }
 
 export async function updateRecord(id: string, changes: Partial<CapsuleRecord>): Promise<void> {
-  await db.records.update(id, changes);
+  const current = await db.records.get(id);
+  if (!current) return;
+  const opened = await openRecord(current);
+  const updated = await sealRecord({ ...opened, ...changes, encrypted: false, encryptedPayload: undefined });
+  await db.records.put(updated);
 }
 
 export async function deleteRecord(id: string): Promise<void> {
@@ -31,15 +37,16 @@ export async function deleteRecord(id: string): Promise<void> {
 export async function getRecordsByYear(year: number): Promise<CapsuleRecord[]> {
   const start = new Date(year, 0, 1).getTime();
   const end = new Date(year + 1, 0, 1).getTime();
-  return db.records.where('timestamp').between(start, end).reverse().toArray();
+  return openRecords(await db.records.where('timestamp').between(start, end).reverse().toArray());
 }
 
 export async function getAllRecords(): Promise<CapsuleRecord[]> {
-  return db.records.orderBy('timestamp').reverse().toArray();
+  return openRecords(await db.records.orderBy('timestamp').reverse().toArray());
 }
 
 export async function getLatestRecord(): Promise<CapsuleRecord | undefined> {
-  return db.records.orderBy('timestamp').last();
+  const record = await db.records.orderBy('timestamp').last();
+  return record ? openRecord(record) : undefined;
 }
 
 export async function toggleStar(id: string): Promise<void> {
@@ -51,10 +58,10 @@ export async function toggleStar(id: string): Promise<void> {
 
 export async function getRandomFlashback(): Promise<CapsuleRecord | undefined> {
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const oldRecords = await db.records
+  const oldRecords = await openRecords(await db.records
     .where('timestamp')
     .below(cutoff)
-    .toArray();
+    .toArray());
 
   if (oldRecords.length === 0) return undefined;
 
@@ -69,15 +76,15 @@ export async function getRandomFlashback(): Promise<CapsuleRecord | undefined> {
 }
 
 export async function getReplies(parentId: string): Promise<CapsuleRecord[]> {
-  return db.records.where('parentId').equals(parentId).toArray();
+  return openRecords(await db.records.where('parentId').equals(parentId).toArray());
 }
 
 export async function getOverdueQuestions(): Promise<CapsuleRecord[]> {
   const now = Date.now();
-  return db.records
+  const questions = await db.records
     .where('type').equals('question')
-    .filter(r => r.targetDate != null && r.targetDate <= now && !r.answered)
     .toArray();
+  return openRecords(questions.filter(r => r.targetDate != null && r.targetDate <= now && !r.answered));
 }
 
 export async function markQuestionAnswered(questionId: string, answerRecordId: string): Promise<void> {
@@ -85,10 +92,11 @@ export async function markQuestionAnswered(questionId: string, answerRecordId: s
 }
 
 export async function getTextRecordsInRange(start: number, end: number): Promise<CapsuleRecord[]> {
-  return db.records
+  const records = await db.records
     .where('timestamp').between(start, end)
-    .filter(r => (r.type === 'note' || r.type === 'reply') && !!r.content)
     .toArray();
+  const opened = await openRecords(records);
+  return opened.filter(r => (r.type === 'note' || r.type === 'reply') && !!r.content);
 }
 
 export async function hasChangelogForMonth(year: number, month: number): Promise<boolean> {

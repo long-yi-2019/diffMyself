@@ -18,6 +18,8 @@ export interface CapsuleRecord {
     mood?: number;
     tags?: string[];
   };
+  encrypted?: boolean;
+  encryptedPayload?: string;
 }
 
 export interface Phase {
@@ -26,10 +28,19 @@ export interface Phase {
   startTimestamp: number;
   endTimestamp: number;
   description?: string;
+  encrypted?: boolean;
+  encryptedPayload?: string;
 }
 
 export interface BlobStore {
   id: string;
   mimeType: string;
   data: Blob;
+  encrypted?: boolean;
+}
+
+export interface TemplateQuestion {
+  id: string;
+  text: string;
+  category: string;
 }

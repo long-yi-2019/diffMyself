@@ -28,7 +28,7 @@ export function RecordDetail({ recordId, onToggleStar, onSelectRecord }: RecordD
     if (record?.parentId) {
       getRecord(record.parentId).then(setParentRecord);
     } else {
-      setParentRecord(undefined);
+      queueMicrotask(() => setParentRecord(undefined));
     }
   }, [record?.parentId]);
 

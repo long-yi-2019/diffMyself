@@ -9,6 +9,7 @@ import type { CapsuleRecord } from '../../types';
 export function FlashbackCard() {
   const [record, setRecord] = useState<CapsuleRecord | undefined>(undefined);
   const [loading, setLoading] = useState(true);
+  const [now] = useState(() => Date.now());
   const { t } = useI18n();
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export function FlashbackCard() {
     );
   }
 
-  const daysAgo = Math.floor((Date.now() - record.timestamp) / 86400000);
+  const daysAgo = Math.floor((now - record.timestamp) / 86400000);
 
   return (
     <div className="max-w-lg mx-auto">

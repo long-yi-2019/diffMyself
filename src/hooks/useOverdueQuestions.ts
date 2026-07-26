@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
+import { openRecords } from '../db/secure';
 
 export function useOverdueQuestions() {
   return useLiveQuery(async () => {
@@ -8,8 +9,8 @@ export function useOverdueQuestions() {
       .where('type')
       .equals('question')
       .toArray();
-    return questions.filter(
+    return openRecords(questions.filter(
       (r) => r.targetDate != null && r.targetDate <= now && !r.answered
-    );
+    ));
   }, []);
 }

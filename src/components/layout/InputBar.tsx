@@ -31,8 +31,10 @@ export function InputBar({
 
   useEffect(() => {
     if (prefillValue !== undefined) {
-      setValue(prefillValue);
-      inputRef.current?.focus();
+      queueMicrotask(() => {
+        setValue(prefillValue);
+        inputRef.current?.focus();
+      });
     }
   }, [prefillValue, inputRef]);
 

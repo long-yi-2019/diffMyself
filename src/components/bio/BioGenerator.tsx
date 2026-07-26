@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../common/Modal';
-import { db } from '../../db';
-import { addRecord } from '../../db/records';
+import { addRecord, getAllRecords } from '../../db/records';
 import { formatDate } from '../../utils/dateUtils';
 import { BookOpen, Copy, Save, Loader2 } from 'lucide-react';
 import { useI18n } from '../../i18n';
@@ -19,19 +18,15 @@ export function BioGenerator({ isOpen, onClose }: BioGeneratorProps) {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (isOpen && !bio) {
-      generateBio();
-    }
-  }, [isOpen]);
-
-  const generateBio = async () => {
+  const generateBio = useCallback(async () => {
     setLoading(true);
     try {
-      const allRecords = await db.records
-        .where('type').anyOf(['note', 'reply'])
-        .filter(r => !!r.content && r.content.length > 10 && KEYWORDS.test(r.content))
-        .toArray();
+      const allRecords = (await getAllRecords()).filter(
+        (r) => (r.type === 'note' || r.type === 'reply') &&
+          !!r.content &&
+          r.content.length > 10 &&
+          KEYWORDS.test(r.content)
+      );
 
       // Group by year, take max 3 per year
       const byYear = new Map<number, typeof allRecords>();
@@ -65,7 +60,15 @@ export function BioGenerator({ isOpen, onClose }: BioGeneratorProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen && !bio) {
+      queueMicrotask(() => {
+        void generateBio();
+      });
+    }
+  }, [isOpen, bio, generateBio]);
 
   const handleCopy = () => {
     if (bio) {

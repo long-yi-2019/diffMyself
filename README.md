@@ -14,12 +14,12 @@
 - **人生阶段归档** — 自动检测人生事件（毕业、入职、搬家等），归档为阶段
 - **月度报告** — 基于词频分析生成每月 changelog
 - **自传生成** — 从记录中提取关键事件生成个人自传
-- **回顾密码** — 可选密码保护，查看 30 天前的记录需输入密码
-- **AES-256 加密** — 可选的内容加密存储
+- **本地加密门禁** — 首次使用必须设置本地密码，未解锁前不会进入主界面
+- **AES-GCM 加密存储** — 记录内容、阶段说明、照片和音频在写入 IndexedDB 前加密
 - **深色模式** — 跟随系统或手动切换
 - **中英文支持** — 界面支持中文和英文
 - **PWA** — 可安装到手机主屏幕，支持离线使用
-- **数据导入/导出** — JSON 格式的完整数据备份与恢复
+- **数据导入/导出** — 默认导出密码加密 JSON，明文导出需主动勾选
 
 ## 技术栈
 
@@ -122,3 +122,39 @@ src/
     zh.ts                    # 中文翻译
     en.ts                    # 英文翻译
 ```
+
+## 公网部署安全
+
+这个应用仍然是纯静态站，没有后端账号系统。公网部署时建议组合使用：
+
+- HTTPS
+- Basic Auth
+- 本地 IndexedDB 加密门禁
+- 安全响应头与 `noindex`
+
+可直接参考：
+
+- `DEPLOYMENT.md`
+- `deploy/nginx.conf`
+- `deploy/Caddyfile`
+
+Nginx Basic Auth 示例：
+
+```bash
+sudo apt install apache2-utils
+sudo htpasswd -c /etc/nginx/.htpasswd your-user
+```
+
+上线后检查：
+
+```bash
+curl -I https://example.com
+```
+
+应能看到 `Content-Security-Policy`、`X-Frame-Options: DENY`、`Permissions-Policy`、`Referrer-Policy: no-referrer` 和 `X-Robots-Tag: noindex`。未通过 Basic Auth 时，浏览器应只显示认证弹窗，不应直接进入应用。
+
+## 数据安全说明
+
+首次打开应用必须设置至少 8 位本地密码。应用会用 PBKDF2 派生 AES-GCM 密钥，并把已有明文记录迁移为加密记录。密码不会上传，也不会存储明文；忘记密码后无法解密本地数据。
+
+导入备份会替换当前 IndexedDB 数据。导入器会限制文件大小、记录类型、字段白名单和媒体 MIME 类型，并拒绝未知字段或畸形 blob 数据。默认备份是二次密码加密 JSON；仅在设置页主动勾选时才会导出明文 JSON。

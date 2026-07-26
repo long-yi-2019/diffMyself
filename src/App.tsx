@@ -6,6 +6,7 @@ import { DetailPanel } from './components/detail/DetailPanel';
 import { CameraCapture } from './components/input/CameraCapture';
 import { PhaseDialog } from './components/detail/PhaseDialog';
 import { ExportImport } from './components/settings/ExportImport';
+import { PasswordGate } from './components/settings/PasswordGate';
 import { BioGenerator } from './components/bio/BioGenerator';
 import { useAutoSave } from './hooks/useAutoSave';
 import { useDarkMode } from './hooks/useDarkMode';
@@ -14,15 +15,11 @@ import { useIsMobile } from './hooks/useIsMobile';
 import { useI18n } from './i18n';
 import { addRecord, toggleStar, getLatestRecord } from './db/records';
 import { detectLifeEvent } from './utils/phaseDetection';
-import type { CapsuleRecord } from './types';
+import { fallbackTemplateQuestions } from './data/templateQuestions';
+import { isVaultUnlocked } from './utils/crypto';
+import type { CapsuleRecord, TemplateQuestion } from './types';
 
 const TEMPLATE_QUESTIONS_URL = '/template-questions.json';
-
-interface TemplateQuestion {
-  id: string;
-  text: string;
-  category: string;
-}
 
 function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -30,6 +27,7 @@ function App() {
   const [showCamera, setShowCamera] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showBio, setShowBio] = useState(false);
+  const [vaultUnlocked, setVaultUnlocked] = useState(isVaultUnlocked());
   const [phaseEvent, setPhaseEvent] = useState<{ label: string; record: CapsuleRecord } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -101,15 +99,23 @@ function App() {
   };
 
   const handleRandomPrompt = useCallback(async () => {
+    let questions: TemplateQuestion[] = fallbackTemplateQuestions;
+
     try {
       const res = await fetch(TEMPLATE_QUESTIONS_URL);
-      const questions: TemplateQuestion[] = await res.json();
-      if (questions.length > 0) {
-        const q = questions[Math.floor(Math.random() * questions.length)];
-        setPrefillValue(q.text);
+      if (res.ok) {
+        const remoteQuestions: TemplateQuestion[] = await res.json();
+        if (remoteQuestions.length > 0) {
+          questions = remoteQuestions;
+        }
       }
     } catch {
-      // Silently fail
+      // The bundled fallback keeps this action usable when the PWA is offline.
+    }
+
+    if (questions.length > 0) {
+      const q = questions[Math.floor(Math.random() * questions.length)];
+      setPrefillValue(q.text);
     }
   }, []);
 
@@ -120,6 +126,10 @@ function App() {
       onToggleStar={handleToggleStar}
     />
   );
+
+  if (!vaultUnlocked) {
+    return <PasswordGate onUnlock={() => setVaultUnlocked(true)} />;
+  }
 
   return (
     <>
