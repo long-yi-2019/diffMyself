@@ -66,7 +66,7 @@ export function CameraCapture({ isOpen, onClose, onCapture }: CameraCaptureProps
           <button
             onClick={handleCapture}
             disabled={!stream}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40 transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 transition-colors"
           >
             <Camera size={18} />
             {t('capture')}

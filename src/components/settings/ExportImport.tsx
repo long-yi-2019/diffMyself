@@ -326,7 +326,7 @@ export function ExportImport({ isOpen, onClose }: { isOpen: boolean; onClose: ()
           <button
             onClick={handleExport}
             disabled={exporting || (!plainExport && backupPw.length < 8)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50 transition-colors"
           >
             {exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             {exporting ? t('exporting') : t('exportAll')}

@@ -2,6 +2,21 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  /* Brand purple scale centered on #863bff */
+  --color-brand-50: #f5f1ff;
+  --color-brand-100: #ede5ff;
+  --color-brand-200: #ddceff;
+  --color-brand-300: #c4a8ff;
+  --color-brand-400: #a67bff;
+  --color-brand-500: #863bff;
+  --color-brand-600: #7925f5;
+  --color-brand-700: #6a17dd;
+  --color-brand-800: #5815b3;
+  --color-brand-900: #48158f;
+  --color-brand-950: #2d0a5e;
+}
+
 * {
   box-sizing: border-box;
 }

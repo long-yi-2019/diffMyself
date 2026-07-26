@@ -30,6 +30,10 @@ export function TitleBar({
   const { t, locale, setLocale } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // In the Tauri desktop shell the native title bar is hidden (titleBarStyle:
+  // Overlay), so reserve space for the macOS traffic-light buttons and make
+  // the header a window drag region.
+  const isTauriApp = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -61,14 +65,14 @@ export function TitleBar({
             <button
               onClick={onGenerateChangelog}
               disabled={generatingChangelog}
-              className="p-1.5 rounded-lg text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-50 transition-colors"
+              className="p-1.5 rounded-lg text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-900/20 disabled:opacity-50 transition-colors"
             >
               {generatingChangelog ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />}
             </button>
           )}
           <button
             onClick={onNewRecord}
-            className="p-1.5 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+            className="p-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-colors"
           >
             <Plus size={18} />
           </button>
@@ -118,8 +122,11 @@ export function TitleBar({
   }
 
   return (
-    <header className="h-14 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 bg-white dark:bg-gray-900 shrink-0">
-      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
+    <header
+      data-tauri-drag-region
+      className={`h-14 border-b border-gray-200/70 dark:border-gray-800 flex items-center justify-between pr-4 ${isTauriApp ? 'pl-24' : 'pl-4'} bg-white/80 dark:bg-gray-900/80 backdrop-blur shrink-0`}
+    >
+      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 tracking-tight pointer-events-none">
         {t('appTitle')}
       </h1>
       <div className="flex items-center gap-2">
@@ -127,7 +134,7 @@ export function TitleBar({
           <button
             onClick={onGenerateChangelog}
             disabled={generatingChangelog}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30 disabled:opacity-50 transition-colors"
           >
             {generatingChangelog ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}
             {generatingChangelog ? t('generating') : t('monthlyLog')}
@@ -135,7 +142,7 @@ export function TitleBar({
         )}
         <button
           onClick={onNewRecord}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition-colors"
         >
           <Plus size={16} />
           {t('new')}

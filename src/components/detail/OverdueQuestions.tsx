@@ -48,7 +48,7 @@ export function OverdueQuestions({ onSelectRecord }: { onSelectRecord: (id: stri
                     value={answerText}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder={t('answerPlaceholder')}
-                    className="flex-1 resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    className="flex-1 resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
                   />
                   <div className="flex gap-1">
                     <button
@@ -60,7 +60,7 @@ export function OverdueQuestions({ onSelectRecord }: { onSelectRecord: (id: stri
                     <button
                       onClick={() => handleAnswer(q.id)}
                       disabled={!answerText.trim()}
-                      className="px-3 py-2 text-xs rounded-lg bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40"
+                      className="px-3 py-2 text-xs rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40"
                     >
                       {t('answer')}
                     </button>
@@ -70,7 +70,7 @@ export function OverdueQuestions({ onSelectRecord }: { onSelectRecord: (id: stri
                 <div className="mt-2 flex gap-2">
                   <button
                     onClick={() => setAnswering(q.id)}
-                    className="text-xs text-blue-500 hover:text-blue-600"
+                    className="text-xs text-brand-500 hover:text-brand-700"
                   >
                     {t('answerNow')}
                   </button>

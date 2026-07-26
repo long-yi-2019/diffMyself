@@ -37,12 +37,14 @@ export function FlashbackCard() {
 
   if (!record) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-center">
-        <Clock size={48} className="text-gray-300 dark:text-gray-600 mb-4" />
-        <p className="text-gray-500 dark:text-gray-400 text-lg">
+      <div className="flex flex-col items-center justify-center min-h-[55vh] text-center px-6">
+        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-brand-100 to-indigo-100 dark:from-brand-900/40 dark:to-indigo-900/40 flex items-center justify-center mb-5">
+          <Clock size={28} className="text-brand-500 dark:text-brand-400" />
+        </div>
+        <p className="text-gray-600 dark:text-gray-300 text-xl font-semibold">
           {t('keepRecording')}
         </p>
-        <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">
+        <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
           {t('futureSelf')}
         </p>
       </div>
@@ -53,15 +55,15 @@ export function FlashbackCard() {
 
   return (
     <div className="max-w-lg mx-auto">
-      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-blue-100 dark:border-blue-800">
+      <div className="bg-gradient-to-br from-brand-50 to-indigo-50 dark:from-brand-900/20 dark:to-indigo-900/20 rounded-2xl p-6 border border-brand-100 dark:border-brand-800 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
-          <Clock size={16} className="text-blue-500" />
-          <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
+          <Clock size={16} className="text-brand-500" />
+          <span className="text-sm font-medium text-brand-600 dark:text-brand-400">
             {daysAgo} {t('daysAgo')}
           </span>
           <button
             onClick={handleRefresh}
-            className="ml-auto text-xs text-blue-400 hover:text-blue-600 dark:hover:text-blue-300"
+            className="ml-auto text-xs text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
           >
             {t('refresh')}
           </button>

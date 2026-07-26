@@ -46,9 +46,9 @@ export function PasswordGate({ onUnlock }: PasswordGateProps) {
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
         <div className="flex items-center justify-center gap-2">
           {configured ? (
-            <Lock size={22} className="text-blue-500" />
+            <Lock size={22} className="text-brand-500" />
           ) : (
-            <ShieldCheck size={22} className="text-blue-500" />
+            <ShieldCheck size={22} className="text-brand-500" />
           )}
           <h1 className="text-base font-semibold text-gray-900 dark:text-gray-100">
             {configured ? t('unlockVault') : t('setVaultPassword')}
@@ -65,7 +65,7 @@ export function PasswordGate({ onUnlock }: PasswordGateProps) {
             setError('');
           }}
           placeholder={t('passwordPlaceholder')}
-          className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 text-center focus:outline-none focus:ring-2 focus:ring-brand-400"
           autoFocus
           minLength={8}
         />
@@ -78,7 +78,7 @@ export function PasswordGate({ onUnlock }: PasswordGateProps) {
               setError('');
             }}
             placeholder={t('confirmPasswordPlaceholder')}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 text-center focus:outline-none focus:ring-2 focus:ring-brand-400"
             minLength={8}
           />
         )}
@@ -88,7 +88,7 @@ export function PasswordGate({ onUnlock }: PasswordGateProps) {
         <button
           type="submit"
           disabled={busy || password.length < 8 || (!configured && confirm.length < 8)}
-          className="w-full px-4 py-2 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40 transition-colors"
+          className="w-full px-4 py-2 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 transition-colors"
         >
           {busy ? t('unlocking') : configured ? t('unlock') : t('createVault')}
         </button>

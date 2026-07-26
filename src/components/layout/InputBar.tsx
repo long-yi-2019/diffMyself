@@ -55,8 +55,8 @@ export function InputBar({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-3 pb-safe">
-      <div className={`${isMobile ? '' : 'max-w-5xl mx-auto'} flex items-end gap-2`}>
+    <div className="fixed bottom-0 left-0 right-0 p-3 pb-safe">
+      <div className={`${isMobile ? '' : 'max-w-5xl mx-auto'} flex items-end gap-2 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 backdrop-blur shadow-lg p-2`}>
         <textarea
           ref={inputRef}
           rows={1}
@@ -65,12 +65,12 @@ export function InputBar({
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           placeholder={t('placeholder')}
-          className="flex-1 resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
+          className="flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none transition-colors"
         />
         <div className="flex gap-1 pb-1">
           <button
             onClick={onOpenCamera}
-            className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/30 dark:hover:text-brand-400 transition-colors"
             title={t('takePhoto')}
           >
             <Camera size={18} />
@@ -78,14 +78,14 @@ export function InputBar({
           <AudioCapture onStop={onAudioRecorded} />
           <button
             onClick={onBeacon}
-            className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/30 dark:hover:text-brand-400 transition-colors"
             title="Beacon"
           >
             <MapPin size={18} />
           </button>
           <button
             onClick={onRandomPrompt}
-            className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/30 dark:hover:text-brand-400 transition-colors"
             title={t('randomPrompt')}
           >
             <Shuffle size={18} />

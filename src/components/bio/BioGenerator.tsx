@@ -89,7 +89,7 @@ export function BioGenerator({ isOpen, onClose }: BioGeneratorProps) {
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <BookOpen size={20} className="text-purple-500" />
+          <BookOpen size={20} className="text-brand-600" />
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {t('bioTitle')}
           </h2>
@@ -120,7 +120,7 @@ export function BioGenerator({ isOpen, onClose }: BioGeneratorProps) {
               </button>
               <button
                 onClick={handleSaveAsNote}
-                className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg bg-purple-500 text-white hover:bg-purple-600"
+                className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700"
               >
                 <Save size={14} />
                 {t('saveAsNote')}

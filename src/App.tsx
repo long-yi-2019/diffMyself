@@ -183,7 +183,7 @@ function App() {
       ) : (
         /* Desktop: side-by-side layout */
         <div className="flex flex-1 overflow-hidden bg-white dark:bg-gray-900">
-          <div className="w-80 shrink-0">
+          <div className="w-80 shrink-0 bg-gray-50/80 dark:bg-gray-950">
             {timelineContent}
           </div>
           <DetailPanel

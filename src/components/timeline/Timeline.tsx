@@ -3,6 +3,7 @@ import { useAllRecords } from '../../hooks/useDatabase';
 import { groupRecordsByYear } from '../../utils/dateUtils';
 import { YearGroup } from './YearGroup';
 import { useI18n } from '../../i18n';
+import { Sparkles } from 'lucide-react';
 
 interface TimelineProps {
   selectedId: string | null;
@@ -68,8 +69,11 @@ export function Timeline({ selectedId, onSelect, onToggleStar }: TimelineProps) 
 
   if (records.length === 0) {
     return (
-      <div className="h-full border-r border-gray-200 dark:border-gray-700 p-4">
-        <p className="text-sm text-gray-400 dark:text-gray-500">
+      <div className="h-full border-r border-gray-200 dark:border-gray-700 p-6 flex flex-col items-center justify-center text-center">
+        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-100 to-indigo-100 dark:from-brand-900/40 dark:to-indigo-900/40 flex items-center justify-center mb-4">
+          <Sparkles size={24} className="text-brand-500 dark:text-brand-400" />
+        </div>
+        <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
           {t('noRecords')}
         </p>
       </div>

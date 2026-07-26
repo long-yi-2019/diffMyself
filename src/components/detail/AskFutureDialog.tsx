@@ -39,7 +39,7 @@ export function AskFutureDialog({ isOpen, onClose, parentId }: AskFutureDialogPr
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={t('askFuturePlaceholder')}
-        className="w-full resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 mb-3"
+        className="w-full resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-400 mb-3"
       />
       <div className="mb-4">
         <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
@@ -50,7 +50,7 @@ export function AskFutureDialog({ isOpen, onClose, parentId }: AskFutureDialogPr
           value={targetDate}
           min={new Date().toISOString().split('T')[0]}
           onChange={(e) => setTargetDate(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
         />
       </div>
       <div className="flex justify-end gap-2">
@@ -63,7 +63,7 @@ export function AskFutureDialog({ isOpen, onClose, parentId }: AskFutureDialogPr
         <button
           onClick={handleSubmit}
           disabled={!text.trim() || !targetDate}
-          className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <SendHorizonal size={14} />
           {t('sendToFuture')}

@@ -45,10 +45,10 @@ export function RecordDetail({ recordId, onToggleStar, onSelectRecord }: RecordD
   return (
     <div className="max-w-2xl mx-auto">
       {parentRecord && (
-        <div className="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border-l-4 border-blue-400">
+        <div className="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border-l-4 border-brand-400">
           <button
             onClick={() => onSelectRecord(parentRecord.id)}
-            className="flex items-center gap-1.5 text-xs text-blue-500 hover:text-blue-600 mb-1"
+            className="flex items-center gap-1.5 text-xs text-brand-500 hover:text-brand-700 mb-1"
           >
             <ArrowLeft size={12} />
             {t('viewOriginal')}
@@ -118,7 +118,7 @@ export function RecordDetail({ recordId, onToggleStar, onSelectRecord }: RecordD
         {!showReply ? (
           <button
             onClick={() => setShowReply(true)}
-            className="flex items-center gap-1.5 text-sm text-blue-500 hover:text-blue-600 transition-colors"
+            className="flex items-center gap-1.5 text-sm text-brand-500 hover:text-brand-700 transition-colors"
           >
             <MessageCircle size={16} />
             {t('replyBtn')}
@@ -130,7 +130,7 @@ export function RecordDetail({ recordId, onToggleStar, onSelectRecord }: RecordD
         )}
         <button
           onClick={() => setShowAskFuture(true)}
-          className="flex items-center gap-1.5 text-sm text-purple-500 hover:text-purple-600 transition-colors"
+          className="flex items-center gap-1.5 text-sm text-brand-600 hover:text-brand-700 transition-colors"
         >
           <SendHorizonal size={16} />
           {t('askFuture')}
