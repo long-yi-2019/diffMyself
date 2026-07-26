@@ -1,5 +1,8 @@
 name: Build Tauri App
 
+permissions:
+  contents: write # needed to create draft releases and upload installers
+
 on:
   workflow_dispatch:
   push:
