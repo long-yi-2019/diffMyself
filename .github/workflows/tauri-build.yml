@@ -1,0 +1,52 @@
+name: Build Tauri App
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest # universal DMG + .app (Intel + Apple Silicon)
+            args: --target universal-apple-darwin
+          - platform: windows-latest # x64 MSI + NSIS installer
+            args: ''
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # vite-plugin-pwa does not declare a vite@8 peer range yet
+      - run: npm ci --legacy-peer-deps
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Build app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          # Optional macOS signing/notarization — add these repo secrets to enable:
+          # APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+          # APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+          # Optional Windows signing: WINDOWS_SIGNING_CERTIFICATE, WINDOWS_SIGNING_CERTIFICATE_PASSWORD
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: ${{ matrix.args }}
+          tagName: ${{ github.ref_name }}
+          releaseName: 'TimeCapsule ${{ github.ref_name }}'
+          releaseDraft: true
+          prerelease: false
