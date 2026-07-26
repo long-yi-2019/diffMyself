@@ -12,10 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest # universal DMG + .app (Intel + Apple Silicon)
-            args: --target universal-apple-darwin
-          - platform: windows-latest # x64 MSI + NSIS installer
-            args: ''
+          - platform: macos-latest # Apple Silicon (ARM) DMG + .app
+            args: --target aarch64-apple-darwin
+          # Windows build disabled — re-add when needed:
+          # - platform: windows-latest
+          #   args: ''
 
     runs-on: ${{ matrix.platform }}
 
